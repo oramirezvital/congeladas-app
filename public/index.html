@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧊 Bye Calor - Congeladas a domicilio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #87CEEB;
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ─── Fondo playero con capas ─── */
+    .beach-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Cielo */
+    .sky {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 55%;
+      background: linear-gradient(180deg, #4FC3F7 0%, #81D4FA 40%, #FFE0B2 85%, #FFAB40 100%);
+    }
+
+    /* Sol */
+    .sun {
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle, #FFF176 0%, #FFD54F 50%, #FFB300 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 60px #FFD54F, 0 0 120px rgba(255,213,79,0.4);
+    }
+
+    /* Nubes suaves */
+    .cloud {
+      position: absolute;
+      background: white;
+      border-radius: 50px;
+      opacity: 0.7;
+    }
+    .cloud-1 { width: 140px; height: 40px; top: 12%; left: 5%; }
+    .cloud-2 { width: 100px; height: 30px; top: 20%; left: 45%; opacity: 0.5; }
+    .cloud-3 { width: 120px; height: 35px; top: 8%; left: 65%; opacity: 0.6; }
+
+    /* Mar */
+    .ocean {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 20%;
+      background: linear-gradient(180deg, #0288D1 0%, #01579B 100%);
+    }
+
+    .ocean::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent, rgba(255,255,255,0.3), transparent);
+    }
+
+    /* Arena */
+    .sand {
+      position: absolute;
+      top: 68%; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, #FFD54F 0%, #FFCA28 30%, #F9A825 100%);
+    }
+
+    /* Palmeras */
+    .palmera {
+      position: absolute;
+      bottom: 30%;
+      width: 120px;
+      height: 200px;
+    }
+    .palmera-izq { left: -10px; }
+    .palmera-der { right: -10px; transform: scaleX(-1); }
+
+    .palmera .tronco {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 12px;
+      height: 140px;
+      background: linear-gradient(180deg, #6D4C41, #8D6E63, #5D4037);
+      border-radius: 6px;
+      transform: translateX(-50%) rotate(-5deg);
+    }
+
+    .palmera .hojas {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 70px;
+    }
+
+    /* ─── Contenido principal ─── */
+    .main-content {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 32px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header .logo {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+      margin: 0 auto 16px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.18));
+    }
+
+    .descripcion {
+      color: #3E2723;
+      font-size: 15px;
+      line-height: 1.6;
+      font-family: 'Segoe UI', sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      margin-top: 8px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(255,224,130,0.35), rgba(255,183,77,0.2));
+      border-radius: 14px;
+      border-left: 4px solid #FFB300;
+      text-align: center;
+    }
+
+    .descripcion .emoji-deco {
+      font-style: normal;
+      font-size: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #5D4037;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    /* Grid de sabores */
+    .sabores-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sabor-btn {
+      border: 2px solid #FFCC80;
+      border-radius: 14px;
+      padding: 12px 8px;
+      background: rgba(255,248,225,0.8);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5D4037;
+    }
+
+    .sabor-btn .icon { font-size: 26px; display: block; margin-bottom: 4px; }
+
+    .sabor-btn:hover {
+      border-color: #FF8F00;
+      background: #FFF3E0;
+      color: #E65100;
+      transform: scale(1.03);
+    }
+
+    .sabor-btn.selected {
+      border-color: #FF6F00;
+      background: linear-gradient(135deg, #FF8F00, #FF6D00);
+      color: white;
+      transform: scale(1.03);
+      box-shadow: 0 4px 12px rgba(255,111,0,0.3);
+    }
+
+    /* Contador de cantidad */
+    .cantidad-control {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cantidad-control button {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #FF8F00, #F57C00);
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(245,124,0,0.3);
+    }
+
+    .cantidad-control button:hover {
+      background: linear-gradient(135deg, #F57C00, #E65100);
+      transform: scale(1.08);
+    }
+
+    .cantidad-control button:disabled {
+      background: #E0E0E0;
+      color: #9E9E9E;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .cantidad-control span {
+      font-size: 30px;
+      font-weight: 800;
+      color: #3E2723;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Total */
+    .total-box {
+      background: linear-gradient(135deg, #0097A7, #00838F);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      color: white;
+      box-shadow: 0 4px 15px rgba(0,131,143,0.3);
+    }
+
+    .total-box .label { font-size: 14px; font-weight: 600; opacity: 0.9; }
+    .total-box .monto { font-size: 28px; font-weight: 900; }
+
+    /* Inputs de texto */
+    input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #FFCC80;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #3E2723;
+      background: rgba(255,248,225,0.6);
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus, input[type="tel"]:focus {
+      border-color: #FF8F00;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(255,143,0,0.15);
+    }
+
+    /* Botón de enviar */
+    .btn-pedir {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #2E7D32, #1B5E20);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(27,94,32,0.35);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-pedir:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(27,94,32,0.45);
+    }
+
+    .btn-pedir:active { transform: translateY(0); }
+
+    .btn-pedir:disabled {
+      background: #BDBDBD;
+      color: white;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .error-msg {
+      color: #D32F2F;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .precio-unit {
+      color: #8D6E63;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    /* Lista de sabores con cantidad individual */
+    .lista-sabores {
+      margin-bottom: 20px;
+    }
+
+    .sabor-cantidad-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #FFF8E1;
+      border: 1px solid #FFCC80;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .sabor-cantidad-row .sabor-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #5D4037;
+    }
+
+    .sabor-cantidad-row .cant-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sabor-cantidad-row .cant-control button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #FF8F00, #F57C00);
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sabor-cantidad-row .cant-control button:hover {
+      background: linear-gradient(135deg, #F57C00, #E65100);
+    }
+
+    .sabor-cantidad-row .cant-control button:disabled {
+      background: #E0E0E0;
+      color: #9E9E9E;
+      cursor: not-allowed;
+    }
+
+    .sabor-cantidad-row .cant-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #3E2723;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .sabor-cantidad-row .cant-precio {
+      font-size: 14px;
+      font-weight: 700;
+      color: #E65100;
+      min-width: 45px;
+      text-align: right;
+    }
+
+    /* Desglose en vivo */
+    .desglose-vivo {
+      background: #FFF8E1;
+      border: 1px solid #FFCC80;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .desglose-titulo {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8D6E63;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .desglose-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #FFCC80;
+      font-size: 14px;
+    }
+
+    .desglose-item:last-child { border-bottom: none; }
+
+    .desglose-item .sabor-name {
+      color: #5D4037;
+      font-weight: 600;
+    }
+
+    .desglose-item .sabor-precio {
+      color: #E65100;
+      font-weight: 700;
+    }
+
+    /* ─── Gaviotas decorativas ─── */
+    .gaviota {
+      position: fixed;
+      font-size: 22px;
+      opacity: 0.6;
+      z-index: 0;
+    }
+    .gaviota-1 { top: 15%; left: 20%; }
+    .gaviota-2 { top: 10%; right: 30%; font-size: 16px; }
+    .gaviota-3 { top: 22%; left: 55%; font-size: 14px; opacity: 0.4; }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo playero -->
+  <div class="beach-bg">
+    <div class="sky"></div>
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="ocean"></div>
+    <div class="sand"></div>
+    <div class="palmera palmera-izq">
+      <span class="hojas">🌴</span>
+      <div class="tronco"></div>
+    </div>
+    <div class="palmera palmera-der">
+      <span class="hojas">🌴</span>
+      <div class="tronco"></div>
+    </div>
+  </div>
+
+  <!-- Gaviotas -->
+  <span class="gaviota gaviota-1">🕊️</span>
+  <span class="gaviota gaviota-2">🕊️</span>
+  <span class="gaviota gaviota-3">🕊️</span>
+
+  <!-- Contenido -->
+  <div class="main-content">
+    <div class="card">
+      <div class="header">
+        <img src="/logo.svg" alt="Bye Calor" class="logo" />
+        <p class="descripcion">
+          <span class="emoji-deco">🧊🌴</span> Con yelitos dile adiós al calor, con tan solo un click a la puerta de tu casa un delicioso yelito <span class="emoji-deco">🍧🏠</span>
+        </p>
+      </div>
+
+      <form id="pedidoForm">
+
+        <!-- SABORES -->
+        <div class="field">
+          <label>🍧 ¿Qué sabor quieres?</label>
+          <div class="sabores-grid" id="saboresGrid">
+            <button type="button" class="sabor-btn" data-sabor="Mango Chile">
+              <span class="icon">🥭🌶️</span> Mango Chile
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Nutella">
+              <span class="icon">🍫</span> Nutella
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Capuchino">
+              <span class="icon">☕</span> Capuchino
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Diablito">
+              <span class="icon">😈</span> Diablito
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Mango">
+              <span class="icon">🥭</span> Mango
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Tamarindo">
+              <span class="icon">🟤</span> Tamarindo
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Limón">
+              <span class="icon">🍋</span> Limón
+            </button>
+            <button type="button" class="sabor-btn" data-sabor="Fresa">
+              <span class="icon">🍓</span> Fresa
+            </button>
+          </div>
+          <p class="error-msg" id="errorSabor">Por favor elige al menos un sabor</p>
+        </div>
+
+        <!-- LISTA DE SABORES ELEGIDOS CON CANTIDAD -->
+        <div id="listaSabores" class="lista-sabores" style="display:none;">
+          <label>🔢 ¿Cuántos de cada uno?</label>
+          <p class="precio-unit">$25 pesos c/u</p>
+          <div id="saboresConCantidad"></div>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="total-box">
+          <span class="label">Total a pagar 💵</span>
+          <span class="monto" id="totalDisplay">$0</span>
+        </div>
+
+        <!-- DESGLOSE EN VIVO -->
+        <div id="desgloseVivo" class="desglose-vivo" style="display:none;">
+          <p class="desglose-titulo">📋 Desglose de tu pedido</p>
+          <div id="desgloseItems"></div>
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="field">
+          <label>👤 Tu nombre</label>
+          <input type="text" id="nombre" placeholder="Ej: María García" maxlength="50" />
+          <p class="error-msg" id="errorNombre">Por favor escribe tu nombre</p>
+        </div>
+
+        <!-- TELÉFONO -->
+        <div class="field">
+          <label>📱 Tu número de WhatsApp</label>
+          <input type="tel" id="telefono" placeholder="Ej: 442 123 4567" maxlength="15" />
+          <p class="error-msg" id="errorTelefono">Por favor escribe tu número</p>
+        </div>
+
+        <!-- CASA -->
+        <div class="field">
+          <label>🏠 Condominio y número de casa</label>
+          <input type="text" id="casa" placeholder="Ej: Cond. Los Pinos, Casa 14" maxlength="50" />
+          <p class="error-msg" id="errorCasa">Por favor escribe tu condominio y número de casa</p>
+        </div>
+
+        <button type="submit" class="btn-pedir" id="btnPedir">
+          🛒 Pedir ahora
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let saboresSeleccionados = {};  // { "Mango Chile": 0, "Fresa": 0 }
+    let cantidad = 0;
+    const PRECIO = 25;
+
+    const totalDisplay = document.getElementById('totalDisplay');
+    const desgloseVivo = document.getElementById('desgloseVivo');
+    const desgloseItems = document.getElementById('desgloseItems');
+    const listaSabores = document.getElementById('listaSabores');
+    const saboresConCantidad = document.getElementById('saboresConCantidad');
+
+    function calcularTotal() {
+      let total = 0;
+      for (const sabor in saboresSeleccionados) {
+        total += saboresSeleccionados[sabor] * PRECIO;
+      }
+      return total;
+    }
+
+    function actualizarVista() {
+      const total = calcularTotal();
+      totalDisplay.textContent = '$' + total;
+
+      // Mostrar/ocultar desglose
+      const saboresActivos = Object.keys(saboresSeleccionados).filter(s => saboresSeleccionados[s] > 0);
+      if (saboresActivos.length > 0) {
+        desgloseVivo.style.display = 'block';
+        desgloseItems.innerHTML = '';
+        saboresActivos.forEach(sabor => {
+          const cant = saboresSeleccionados[sabor];
+          const div = document.createElement('div');
+          div.className = 'desglose-item';
+          div.innerHTML = `
+            <span class="sabor-name">🍧 ${sabor} x${cant}</span>
+            <span class="sabor-precio">$${cant * PRECIO}</span>
+          `;
+          desgloseItems.appendChild(div);
+        });
+      } else {
+        desgloseVivo.style.display = 'none';
+      }
+    }
+
+    function renderCantidadSabores() {
+      saboresConCantidad.innerHTML = '';
+      const sabores = Object.keys(saboresSeleccionados);
+
+      if (sabores.length === 0) {
+        listaSabores.style.display = 'none';
+        return;
+      }
+
+      listaSabores.style.display = 'block';
+
+      sabores.forEach(sabor => {
+        const cant = saboresSeleccionados[sabor];
+        const row = document.createElement('div');
+        row.className = 'sabor-cantidad-row';
+        row.innerHTML = `
+          <span class="sabor-label">${sabor}</span>
+          <div class="cant-control">
+            <button type="button" class="btn-menos-sabor" data-sabor="${sabor}" ${cant <= 0 ? 'disabled' : ''}>−</button>
+            <span class="cant-num">${cant}</span>
+            <button type="button" class="btn-mas-sabor" data-sabor="${sabor}">+</button>
+            <span class="cant-precio">$${cant * PRECIO}</span>
+          </div>
+        `;
+        saboresConCantidad.appendChild(row);
+      });
+
+      // Event listeners para botones + y -
+      document.querySelectorAll('.btn-menos-sabor').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sabor = btn.dataset.sabor;
+          if (saboresSeleccionados[sabor] > 0) {
+            saboresSeleccionados[sabor]--;
+            renderCantidadSabores();
+            actualizarVista();
+          }
+        });
+      });
+
+      document.querySelectorAll('.btn-mas-sabor').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sabor = btn.dataset.sabor;
+          if (saboresSeleccionados[sabor] < 20) {
+            saboresSeleccionados[sabor]++;
+            renderCantidadSabores();
+            actualizarVista();
+          }
+        });
+      });
+    }
+
+    // Selección de sabores (toggle)
+    document.querySelectorAll('.sabor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        const sabor = btn.dataset.sabor;
+        if (btn.classList.contains('selected')) {
+          saboresSeleccionados[sabor] = 1;
+        } else {
+          delete saboresSeleccionados[sabor];
+        }
+        renderCantidadSabores();
+        actualizarVista();
+      });
+    });
+
+    // Envío del formulario
+    document.getElementById('pedidoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const casa = document.getElementById('casa').value.trim();
+
+      // Limpiar errores
+      document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+
+      let valido = true;
+      const saboresActivos = Object.keys(saboresSeleccionados).filter(s => saboresSeleccionados[s] > 0);
+
+      if (saboresActivos.length === 0) {
+        document.getElementById('errorSabor').style.display = 'block';
+        valido = false;
+      }
+      if (!nombre) {
+        document.getElementById('errorNombre').style.display = 'block';
+        valido = false;
+      }
+      if (!telefono) {
+        document.getElementById('errorTelefono').style.display = 'block';
+        valido = false;
+      }
+      if (!casa) {
+        document.getElementById('errorCasa').style.display = 'block';
+        valido = false;
+      }
+      if (!valido) return;
+
+      const btnPedir = document.getElementById('btnPedir');
+      btnPedir.disabled = true;
+      btnPedir.textContent = '⏳ Enviando pedido...';
+
+      const total = calcularTotal();
+      const pedidoDetalle = {};
+      saboresActivos.forEach(s => { pedidoDetalle[s] = saboresSeleccionados[s]; });
+
+      try {
+        const res = await fetch('/api/pedido', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sabores: pedidoDetalle,
+            total,
+            nombre,
+            telefono,
+            casa
+          })
+        });
+
+        if (res.ok) {
+          sessionStorage.setItem('pedido', JSON.stringify({
+            sabores: pedidoDetalle,
+            total,
+            nombre,
+            telefono,
+            casa
+          }));
+          window.location.href = '/confirmacion.html';
+        } else {
+          throw new Error('Error del servidor');
+        }
+      } catch (err) {
+        btnPedir.disabled = false;
+        btnPedir.textContent = '🛒 Pedir ahora';
+        alert('Hubo un problema al enviar el pedido. Intenta de nuevo.');
+      }
+    });
+  </script>
+</body>
+</html>
